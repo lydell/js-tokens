@@ -36,29 +36,47 @@ const keywords3 = ["else"].map((keyword) => ({
   canHavePostfixIncDec: false,
 }));
 
-const nonKeywords = [...keywords1, ...keywords2, ...keywords3].map(
-  ({ tokens: [keyword] }) => ({
-    tokens: [`x${keyword}`],
-    expressionAfter: false,
-    braceAfterIsExpression: false,
-    canHaveLineTerminatorAfter: true,
-    canHavePostfixIncDec: true,
-  }),
-);
+// A `/` cannot come right after these keywords (or after the label in
+// `break label`) on the same line. After a line terminator, a new statement
+// starts.
+const keywords4 = ["break", "continue", "debugger"].map((keyword) => ({
+  tokens: [keyword],
+  expressionAfter: false,
+  braceAfterIsExpression: false,
+  canHaveLineTerminatorAfter: false,
+  canHavePostfixIncDec: true,
+}));
+
+const labels = ["break", "continue"].map((keyword) => ({
+  tokens: [keyword, " ", "label"],
+  expressionAfter: false,
+  braceAfterIsExpression: false,
+  canHaveLineTerminatorAfter: false,
+  canHavePostfixIncDec: true,
+}));
+
+const nonKeywords = [
+  ...keywords1,
+  ...keywords2,
+  ...keywords3,
+  ...keywords4,
+].map(({ tokens: [keyword] }) => ({
+  tokens: [`x${keyword}`],
+  expressionAfter: false,
+  braceAfterIsExpression: false,
+  canHaveLineTerminatorAfter: true,
+  canHavePostfixIncDec: true,
+}));
 
 // Keywords used as property names (`x.default`) end an expression, like any
 // other property access.
 const memberKeywords = [
-  ...[...keywords1, ...keywords2, ...keywords3].map(({ tokens: [keyword] }) => [
-    "x",
-    ".",
-    keyword,
-  ]),
-  ...[...keywords1, ...keywords2, ...keywords3].map(({ tokens: [keyword] }) => [
-    "x",
-    "?.",
-    keyword,
-  ]),
+  ...[...keywords1, ...keywords2, ...keywords3, ...keywords4].map(
+    ({ tokens: [keyword] }) => ["x", ".", keyword],
+  ),
+  ...[...keywords1, ...keywords2, ...keywords3, ...keywords4].map(
+    ({ tokens: [keyword] }) => ["x", "?.", keyword],
+  ),
 ].map((tokens) => ({
   tokens,
   expressionAfter: false,
@@ -336,6 +354,8 @@ const all = [
   ...keywords1,
   ...keywords2,
   ...keywords3,
+  ...keywords4,
+  ...labels,
   ...nonKeywords,
   ...memberKeywords,
   ...literals,
