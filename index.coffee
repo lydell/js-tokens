@@ -202,7 +202,7 @@ KeywordsWithExpressionAfter = ///
 ///
 
 KeywordsWithNoLineTerminatorAfter = ///
-  ^(?:return|throw|yield)$
+  ^(?:break|continue|debugger|return|throw|yield)$
 ///
 
 Newline = RegExp(LineTerminatorSequence.source)
@@ -353,6 +353,11 @@ jsTokens = (input, {jsx = false} = {}) ->
             # A property name, such as `a.default`, ends an expression even if
             # it is a keyword.
             nextLastSignificantToken = "?PropertyName"
+            postfixIncDec = true
+          else if lastSignificantToken == "break" || lastSignificantToken == "continue"
+            # The label in `break label` works like `break` alone: A new
+            # statement starts after a line terminator.
+            nextLastSignificantToken = lastSignificantToken
             postfixIncDec = true
           else
             nextLastSignificantToken = match[0]
