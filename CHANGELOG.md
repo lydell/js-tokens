@@ -1,3 +1,7 @@
+### Version 10.0.3 (2026-12-14)
+
+- Fixed: `/` on a new line after `break`, `continue` or `debugger` (or after `break label` and `continue label`) is now tokenized as the start of a `RegularExpressionLiteral`, just like after `return`. Previously, `if (y) break\n/a/g.test(s)` was tokenized as containing division. The same goes for `<` with `jsx: true`, which is now tokenized as the start of JSX instead of as a comparison. Thanks to @bardrop for fixing!
+
 ### Version 10.0.2 (2026-11-26)
 
 - Fixed: `/` after `for await (...)` is now tokenized as the start of a `RegularExpressionLiteral`, just like after `for (...)`. Previously, `for await (const x of y) /re/g.test(x)` was tokenized as containing division. Thanks to @bardrop for fixing!
